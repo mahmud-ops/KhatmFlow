@@ -5,19 +5,16 @@ import { loginWithGoogle } from "./auth/login";
 import { useParas } from "./hooks/useParas";
 import { occupyPara } from "./actions/occupyPara";
 import { releasePara } from "./actions/releasePara";
-
-import {
-  Box,
-  Button,
-  SimpleGrid,
-  Text,
-} from "@chakra-ui/react";
+import { Badge, useToast } from "@chakra-ui/react";
+import { Box, Button, SimpleGrid, Text } from "@chakra-ui/react";
 
 export default function App() {
+  const paras = useParas();
+  const [loadingPara, setLoadingPara] = useState<number | null>(null);
+  const toast = useToast();
   const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-
-  const paras = useParas();
+  const takenCount = paras.filter((p) => p.status === "occupied").length;
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (u) => {
@@ -36,58 +33,79 @@ export default function App() {
   if (!user) {
     return (
       <Box p={6}>
-        <Button onClick={loginWithGoogle}>
-          Login with Google
-        </Button>
+        <Button onClick={loginWithGoogle}>Login with Google</Button>
       </Box>
     );
   }
-
   // 3. Logged in (main app)
   return (
     <Box p={6}>
       <Box mb={4} display="flex" justifyContent="space-between">
-        <Text>{user.displayName}</Text>
+        <Text m={3}>{user.displayName}</Text>
+        <Text m={3} fontSize="sm" color="gray.600">
+          {takenCount} / 30 paras occupied
+        </Text>
         <Button size="sm" onClick={() => signOut(auth)}>
           Logout
         </Button>
       </Box>
 
-      <SimpleGrid columns={5} spacing={3}>
+      <SimpleGrid
+        columns={{
+          sm: 1,
+          md: 4,
+          lg: 5,
+        }}
+        spacing={3}
+      >
         {paras.map((p) => (
-          <Box key={p.paraId} p={3} borderWidth="1px" borderRadius="md">
+          <Box
+            key={p.paraId}
+            p={3}
+            borderWidth="1px"
+            borderRadius="md"
+            cursor="pointer"
+            transition="0.15s"
+            _hover={{ transform: "scale(1.03)" }}
+          >
             <Text>Para {p.paraId}</Text>
 
-            <Text fontSize="sm">
-              {p.status === "free"
-                ? "Free"
-                : `Occupied by ${p.owner?.name}`}
-            </Text>
-
+            {p.owner?.uid === user.uid ? (
+              <Badge fontSize="xs" color="blue.500">
+                Your para
+              </Badge>
+            ) : (
+                p.status === "free" ? <Badge>Free</Badge> : <><Text fontSize={'xs'}>Occupied by:</Text> <Badge>{p.owner?.name}</Badge></>
+            )}
+            <br />
             <Button
+              isLoading={loadingPara === p.paraId}
               size="xs"
               mt={2}
               onClick={async () => {
                 try {
+                  setLoadingPara(p.paraId);
+
                   if (p.status === "free") {
                     await occupyPara(p.paraId, user);
+                    toast({ title: "Para occupied", status: "success" });
                   } else if (p.owner?.uid === user.uid) {
                     await releasePara(p.paraId, user);
+                    toast({ title: "Para released", status: "info" });
                   }
                 } catch (e: any) {
-                  alert(e.message);
+                  toast({ title: e.message, status: "error" });
+                } finally {
+                  setLoadingPara(null);
                 }
               }}
-              isDisabled={
-                p.status === "occupied" &&
-                p.owner?.uid !== user.uid
-              }
+              isDisabled={p.status === "occupied" && p.owner?.uid !== user.uid}
             >
               {p.status === "free"
                 ? "Take"
                 : p.owner?.uid === user.uid
-                ? "Done"
-                : "Occupied"}
+                  ? "Done"
+                  : "Occupied"}
             </Button>
           </Box>
         ))}
