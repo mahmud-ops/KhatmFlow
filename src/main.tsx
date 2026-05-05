@@ -1,15 +1,29 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { ChakraProvider, ColorModeScript, type ThemeConfig } from "@chakra-ui/react";
+import {
+  ChakraProvider,
+  ColorModeScript,
+  type ThemeConfig,
+} from "@chakra-ui/react";
 import App from "./App.tsx";
 import { extendTheme } from "@chakra-ui/react";
 
 const config: ThemeConfig = {
   initialColorMode: "system",
-  useSystemColorMode: true, // ignore OS preference
+  useSystemColorMode: false,
 };
 
-const theme = extendTheme({ config });
+const theme = extendTheme({
+  config,
+  styles: {
+    global: {
+      "@keyframes fadeSlideUp": {
+        "0%": { opacity: 0, transform: "translateY(20px)" },
+        "100%": { opacity: 1, transform: "translateY(0)" },
+      },
+    },
+  },
+});
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
