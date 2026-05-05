@@ -42,7 +42,7 @@ export default function App() {
     return <Box p={6}>Loading...</Box>;
   }
 
-  // 2. Not logged in
+// 2. Not logged in
   if (!user) {
     return (
       <Box
@@ -51,31 +51,22 @@ export default function App() {
         display="flex"
         alignItems="center"
         justifyContent="center"
+        position="relative"
       >
         <VStack spacing={4}>
           <Heading
-            textAlign="center"
-            fontFamily="'Noto Naskh Arabic', serif"
-            fontSize="xl"
-            dir="rtl"
+            as="h1"
+            fontSize="4xl"
+            fontFamily="Poppins"
+            fontWeight="semibold"
             animation="fadeSlideUp 0.8s ease-out"
-          >
-            بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
-          </Heading>
-
-          <Heading
-            textAlign="center"
-            fontFamily="Inter, sans-serif"
-            fontSize="5xl"
-            dir="rtl"
-            animation="fadeSlideUp 1s ease-out"
           >
             KhatmFlow
           </Heading>
           <Text
             fontSize="md"
             fontFamily="Inter"
-            color="gray.500"
+            color="gray.600"
             textAlign="center"
             maxW="md"
           >
@@ -91,6 +82,14 @@ export default function App() {
             Login with Google
           </Button>
         </VStack>
+        <Text
+          fontSize="sm"
+          color="gray.500"
+          position="absolute"
+          bottom={6}
+        >
+          Version 1.0.0
+        </Text>
       </Box>
     );
   }
