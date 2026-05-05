@@ -42,7 +42,7 @@ export default function App() {
     return <Box p={6}>Loading...</Box>;
   }
 
-// 2. Not logged in
+  // 2. Not logged in
   if (!user) {
     return (
       <Box
@@ -54,6 +54,14 @@ export default function App() {
         position="relative"
       >
         <VStack spacing={4}>
+          <Heading
+            textAlign="center"
+            fontFamily="'Noto Naskh Arabic', serif"
+            fontSize="md"
+            dir="rtl"
+          >
+            بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
+          </Heading>
           <Heading
             as="h1"
             fontSize="4xl"
@@ -82,12 +90,7 @@ export default function App() {
             Login with Google
           </Button>
         </VStack>
-        <Text
-          fontSize="sm"
-          color="gray.500"
-          position="absolute"
-          bottom={6}
-        >
+        <Text fontSize="sm" color="gray.500" position="absolute" bottom={6}>
           Version 1.0.0
         </Text>
       </Box>
