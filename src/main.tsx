@@ -7,6 +7,9 @@ import {
 } from "@chakra-ui/react";
 import App from "./App.tsx";
 import { extendTheme } from "@chakra-ui/react";
+import { initAuth, auth } from "./lib/firebase";
+import { getRedirectResult } from "firebase/auth";
+import { AuthProvider } from "./context/AuthContext";
 
 const config: ThemeConfig = {
   initialColorMode: "system",
@@ -25,11 +28,33 @@ const theme = extendTheme({
   },
 });
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <ChakraProvider theme={theme}>
-      <ColorModeScript initialColorMode={theme.config.initialColorMode} />
-      <App />
-    </ChakraProvider>
-  </StrictMode>,
-);
+// Initialize Firebase Auth persistence and handle any redirect results
+(async () => {
+  try {
+    await initAuth();
+  } catch (error) {
+    console.error("Failed to set auth persistence:", error);
+    // Continue anyway - will use default persistence
+  }
+
+  try {
+    const result = await getRedirectResult(auth);
+    if (result) {
+      console.log("Redirect sign-in successful:", result.user.uid);
+    }
+  } catch (error) {
+    console.error("Redirect sign-in error:", error);
+  }
+
+  // Now render the app
+  createRoot(document.getElementById("root")!).render(
+    <StrictMode>
+      <ChakraProvider theme={theme}>
+        <ColorModeScript initialColorMode={theme.config.initialColorMode} />
+        <AuthProvider>
+          <App />
+        </AuthProvider>
+      </ChakraProvider>
+    </StrictMode>,
+  );
+})();

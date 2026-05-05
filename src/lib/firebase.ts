@@ -1,6 +1,7 @@
 import { initializeApp } from "firebase/app";
-import { getAuth, GoogleAuthProvider } from "firebase/auth";
+import { getAuth, GoogleAuthProvider, setPersistence, browserLocalPersistence } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
+
 
 const firebaseConfig = {
   apiKey: "AIzaSyBr7JcTzzuI10ws8KCnZtf9xmnaXQKkDp4",
@@ -15,4 +16,16 @@ const app = initializeApp(firebaseConfig);
 
 export const auth = getAuth(app);
 export const provider = new GoogleAuthProvider();
+
+// Initialize auth persistence - MUST be awaited before any sign-in attempts
+export async function initAuth() {
+  try {
+    await setPersistence(auth, browserLocalPersistence);
+    console.log("Auth persistence set to LOCAL");
+  } catch (error) {
+    console.error("Failed to set auth persistence:", error);
+    // Fallback to default persistence if localStorage is blocked
+  }
+}
+
 export const db = getFirestore(app);

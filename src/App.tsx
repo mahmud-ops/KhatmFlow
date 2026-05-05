@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
-import { onAuthStateChanged, signOut } from "firebase/auth";
+import { useState } from "react";
+import { signOut } from "firebase/auth";
 import { auth } from "./lib/firebase";
+import { useAuth } from "./context/AuthContext";
 import { loginWithGoogle } from "./auth/login";
 import { useParas } from "./hooks/useParas";
 import { occupyPara } from "./actions/occupyPara";
@@ -21,21 +22,12 @@ import { MdDarkMode, MdLightMode } from "react-icons/md";
 import { FcGoogle } from "react-icons/fc";
 
 export default function App() {
-  const paras = useParas();
+  const { user, loading } = useAuth();
+  const paras = useParas(user);
   const [loadingPara, setLoadingPara] = useState<number | null>(null);
   const toast = useToast();
-  const [user, setUser] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-  const takenCount = paras.filter((p) => p.status === "occupied").length;
+  const takenCount = paras?.filter((p) => p.status === "occupied").length ?? 0;
   const { colorMode, toggleColorMode } = useColorMode();
-
-  useEffect(() => {
-    const unsub = onAuthStateChanged(auth, (u) => {
-      setUser(u);
-      setLoading(false);
-    });
-    return () => unsub();
-  }, []);
 
   // 1. Loading state (important)
   if (loading) {
